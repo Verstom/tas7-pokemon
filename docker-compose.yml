@@ -1,0 +1,9 @@
+services:
+  pokemon:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_POKEAPI_URL: "${VITE_POKEAPI_URL:?Falta VITE_POKEAPI_URL en .env}"
+    ports:
+      - "127.0.0.1:8081:80"
