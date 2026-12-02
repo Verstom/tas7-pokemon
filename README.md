@@ -14,83 +14,81 @@ TAS7 - Despliegue local de un catálogo de Pokémon con React, Nginx, Docker y D
 
 ## 3. Fundamentos
 
-Un servidor web entrega archivos al navegador cuando recibe una solicitud. En esta práctica utilicé Nginx para servir el catálogo de Pokémon. Cuando abrí la dirección `http://127.0.0.1:8081`, el navegador solicitó los archivos HTML, CSS y JavaScript de la aplicación. Después de cargarlos, el código de React hizo las consultas a PokéAPI. Así pude entender que Nginx se encarga de entregar la página, mientras que el navegador ejecuta el código que obtiene los datos para llenar las tarjetas.
+En esta práctica hice un catálogo de Pokémon con React. Primero lo probé con Vite para ver si las tarjetas cargaban y después lo pasé a Docker. Al abrir la versión de Docker en el navegador, Nginx entregó los archivos del sitio, como el HTML, el CSS y el JavaScript. Una vez cargada la página, el navegador ejecutó el código de React y ahí se hicieron las consultas a PokéAPI. Con la prueba pude ver cómo se repartía el trabajo entre el servidor que entrega la página y el código que muestra los datos.
 
-React permite construir interfaces a partir de componentes. En mi caso, la información de cada Pokémon siguió la misma estructura visual, con un nombre, una imagen y una descripción. PokéAPI proporcionó los datos en formato JSON. Primero pedí una lista limitada a diez resultados mediante `limit=10`. Luego consulté los detalles de cada Pokémon para obtener la imagen y los datos de su especie para buscar la descripción en español. Con CSS organicé las tarjetas en una cuadrícula y añadí el estilo retro del catálogo (PokéAPI, s. f.).
+Para sacar la información de los Pokémon hice varias consultas. La primera me dio una lista de diez porque usé `limit=10`. Después busqué los detalles de cada Pokémon para conseguir su imagen y consulté la información de su especie para encontrar una descripción en español. Recibí los datos en formato JSON y usé lo que necesitaba para llenar cada tarjeta. Todas quedaron con la misma estructura: la imagen arriba, el nombre debajo y, al final, la descripción (PokéAPI, s. f.).
 
-Para manejar la dirección del servicio utilicé la variable `VITE_POKEAPI_URL`. Guardé la URL base en `.env` y dejé `.env.example` como referencia para volver a configurar el proyecto. Vite permite acceder a las variables que empiezan por `VITE_` mediante `import.meta.env` y sustituye sus valores al compilar la aplicación. Por eso Docker Compose debía pasarle la URL al Dockerfile durante la construcción de la imagen. En esta práctica, la variable contiene una dirección pública (Vite, s. f.).
+La dirección de PokéAPI la guardé en `.env`, en una variable que llamé `VITE_POKEAPI_URL`. También creé `.env.example` para que quede un ejemplo de cómo configurar el proyecto. En el código usé `import.meta.env` para leer esa dirección. Al construir la imagen con Docker, Compose pasó el valor al Dockerfile para que Vite lo tuviera disponible al compilar. Esto me sirvió para tener la dirección de la API en un solo lugar y usarla desde el código (Vite, s. f.).
 
 <img src="evidencias/01-variable-entorno.png" alt="Variable VITE_POKEAPI_URL en el archivo de ejemplo" width="800">
 
-*Figura 1. Configuración de la URL base de PokéAPI en `.env.example`.*
+*Figura 1. Configuración de la dirección de PokéAPI en `.env.example`.*
 
-Docker utiliza una imagen como base para crear un contenedor. El Dockerfile describe los pasos para construir esa imagen. En la primera etapa utilicé Node.js para instalar las dependencias con `npm ci` y generar la carpeta `dist` con `npm run build`. En la segunda etapa utilicé Nginx y copié los archivos generados. Así, el contenedor final lleva los archivos que necesita para servir la página. También usé `.dockerignore` para excluir `node_modules`, `dist` y los archivos de entorno locales del contexto de construcción (Docker, s. f.-b).
+El Dockerfile lo dividí en dos etapas. En la primera, Node.js instaló las dependencias con `npm ci` y compiló la aplicación con `npm run build`. Al terminar, quedaron los archivos de la página en una carpeta llamada `dist`. En la segunda etapa usé Nginx y copié esos archivos a la imagen final. También preparé `.dockerignore` para dejar fuera de la construcción los archivos locales que Docker no necesitaba, como `node_modules` y `dist` (Docker, s. f.-b).
 
 <img src="evidencias/02-dockerfile.png" alt="Dockerfile con una etapa de Node.js y otra de Nginx" width="800">
 
-*Figura 2. Etapas de compilación con Node.js y publicación con Nginx.*
+*Figura 2. Compilación de la aplicación con Node.js y uso de Nginx para servirla.*
 
-Docker Compose reúne la configuración del servicio en `docker-compose.yml`. En ese archivo declaré el argumento de construcción con la URL de PokéAPI y el mapeo `127.0.0.1:8081:80`. El puerto `8081` corresponde al acceso desde mi computadora y el `80` al servidor Nginx dentro del contenedor. Con `docker compose up -d --build` construí y levanté el servicio. Después de revisar el catálogo en el navegador, usé `docker compose down` para retirar el contenedor y la red de la práctica (Docker, s. f.-a).
+En Docker Compose configuré el puerto `8081` de mi computadora para que enviara las solicitudes al puerto `80` del contenedor, que es donde estaba Nginx. Por eso pude abrir el catálogo escribiendo `http://127.0.0.1:8081` en el navegador. Cuando terminé de revisar las tarjetas, ejecuté `docker compose down` y vi en Git Bash que se habían retirado el contenedor y la red de esta práctica (Docker, s. f.-a).
 
 ## 4. Conocimientos previos
 
-- Uso básico de Git Bash para navegar entre carpetas y ejecutar comandos.
-- Edición de archivos JavaScript, CSS y YAML en Visual Studio Code.
-- Conceptos básicos de React, peticiones HTTP y datos en formato JSON.
-- Uso del navegador para acceder a una aplicación local mediante un puerto.
-- Conceptos básicos de imágenes, contenedores y puertos en Docker.
+- Moverme entre carpetas y ejecutar comandos en Git Bash.
+- Editar archivos de JavaScript, CSS y YAML en Visual Studio Code.
+- Entender lo básico de React y de las consultas a una API.
+- Conocer la diferencia entre una imagen y un contenedor de Docker.
+- Saber cómo abrir una aplicación local desde el navegador usando su puerto.
 
 ## 5. Objetivos a alcanzar
 
-- Desarrollar una aplicación React que muestre exactamente diez Pokémon con su nombre, imagen y descripción.
-- Configurar la URL base de PokéAPI mediante `.env` y documentarla en `.env.example`.
-- Construir la aplicación con un Dockerfile multi-etapa y servir los archivos con Nginx.
-- Ejecutar la aplicación con Docker Compose, validar el resultado en el navegador y detener el entorno al terminar.
+- Crear un catálogo en React con diez tarjetas de Pokémon. Cada tarjeta debe mostrar el nombre, una imagen y una descripción.
+- Guardar la dirección de PokéAPI en `.env` y dejar un ejemplo de configuración en `.env.example`.
+- Preparar un Dockerfile que compile la aplicación con Node.js y permita servirla con Nginx.
+- Levantar la aplicación con Docker Compose, probarla en el navegador y cerrar el entorno al terminar.
 
 ## 6. Equipo necesario
 
-- Computador con Windows 10.
+- Computadora con Windows 10.
 - Visual Studio Code y Git Bash.
-- Node.js y npm para inicializar y probar el proyecto.
-- Docker Desktop con Docker Compose para construir y ejecutar el contenedor.
-- Navegador Chrome y conexión a Internet para consultar PokéAPI y descargar las dependencias e imágenes base.
+- Node.js y npm para crear el proyecto y probarlo.
+- Docker Desktop con Docker Compose.
+- Chrome y conexión a Internet para consultar PokéAPI y descargar las dependencias e imágenes de Docker.
 
 ## 7. Material de apoyo
 
-- Enunciado de la práctica TAS7 de Sistemas Operativos.
-- Documentación de Docker sobre compilaciones multi-etapa y variables en Docker Compose.
+- Enunciado de la TAS7 de Sistemas Operativos.
+- Documentación de Docker sobre compilaciones en varias etapas y variables en Docker Compose.
 - Guía de Vite sobre variables de entorno.
 - Documentación de PokéAPI v2.
 
 ## 8. Procedimiento
 
-1. **Inicialización del proyecto.** Creé `tas7-pokemon` desde Git Bash con `npm create vite@latest tas7-pokemon -- --template react`. Elegí instalar las dependencias con npm y después abrí el proyecto en Visual Studio Code.
-2. **Configuración de las variables de entorno.** Creé `.env` y `.env.example` al nivel de `package.json`. En ambos coloqué `VITE_POKEAPI_URL=https://pokeapi.co/api/v2`. La Figura 1 muestra el archivo de ejemplo.
-3. **Desarrollo de las tarjetas.** En `App.jsx` consulté los diez Pokémon y mostré sus datos en tarjetas. En `App.css` organicé el catálogo y apliqué los estilos. En `public` guardé el GIF que aparece debajo del título.
-4. **Exclusión de archivos para Docker.** Creé `.dockerignore` en la carpeta principal para excluir `node_modules`, `dist` y los archivos de entorno locales. Conservé `.env.example` como referencia.
-5. **Creación del Dockerfile multi-etapa.** Configuré la primera etapa con `node:24-slim` para instalar las dependencias y compilar React. En la segunda etapa utilicé `nginx:alpine` y copié `dist` al directorio web de Nginx. La Figura 2 muestra las dos etapas.
-6. **Configuración de Docker Compose.** Creé `docker-compose.yml` y definí el servicio `pokemon`. Pasé `VITE_POKEAPI_URL` como argumento de construcción y publiqué el puerto local `8081` hacia el puerto `80` del contenedor.
-7. **Construcción, validación y cierre.** Abrí Docker Desktop y ejecuté `docker compose up -d --build` desde Git Bash. Entré a `http://127.0.0.1:8081`, revisé las diez tarjetas y ejecuté `docker compose down` al terminar.
+1. **Creé el proyecto.** Abrí Git Bash y ejecuté `npm create vite@latest tas7-pokemon -- --template react`. Acepté la instalación de las dependencias y después abrí el proyecto en Visual Studio Code.
+2. **Guardé la dirección de PokéAPI.** Creé `.env` y `.env.example` al lado de `package.json`. En los dos escribí `VITE_POKEAPI_URL=https://pokeapi.co/api/v2`. El archivo de ejemplo se ve en la Figura 1.
+3. **Armé las tarjetas.** En `App.jsx` hice las consultas y mostré los datos de los Pokémon. Con `App.css` puse las tarjetas en una cuadrícula y les di un estilo retro. También guardé en `public` el GIF que se ve debajo del título.
+4. **Preparé `.dockerignore`.** Agregué los archivos y carpetas que quería excluir de la construcción, como `node_modules`, `dist` y `.env`. Dejé `.env.example` como referencia.
+5. **Escribí el Dockerfile.** Usé `node:24-slim` para compilar la app y `nginx:alpine` para servir los archivos de `dist`. En la Figura 2 se ven las dos etapas.
+6. **Configuré Docker Compose.** En `docker-compose.yml` creé el servicio `pokemon`. Ahí indiqué que la dirección de PokéAPI se debía pasar al construir la imagen y que la app se abriría por el puerto `8081`.
+7. **Probé el catálogo.** Abrí Docker Desktop y ejecuté `docker compose up -d --build` en Git Bash. Después entré a `http://127.0.0.1:8081` y revisé las diez tarjetas. Cuando acabé la prueba, ejecuté `docker compose down`.
 
-<img src="evidencias/03-construccion.png" alt="Terminal de Git Bash con la imagen construida y el contenedor iniciado" width="800">
+<img src="evidencias/03-construccion.png" alt="Git Bash muestra que la imagen se construyó y el contenedor arrancó" width="800">
 
 *Figura 3. Construcción de la imagen e inicio del contenedor con Docker Compose.*
 
-<img src="evidencias/04-cierre.png" alt="Terminal de Git Bash que confirma el retiro del contenedor y de la red" width="800">
+<img src="evidencias/04-cierre.png" alt="Git Bash confirma que se retiraron el contenedor y la red" width="800">
 
-*Figura 4. Cierre del entorno mediante `docker compose down`.*
+*Figura 4. Cierre del entorno con `docker compose down`.*
 
 ## 9. Resultados esperados
 
-Se esperaba que la aplicación respondiera desde el contenedor en `http://127.0.0.1:8081` y mostrara diez Pokémon con sus datos. En la prueba final se visualizaron las diez tarjetas, desde Bulbasaur hasta Caterpie. La versión final también mostró el GIF en el encabezado y las tarjetas en dos filas de cinco en el tamaño de ventana de la prueba.
+Esperaba que el catálogo abriera desde Docker y que se vieran diez tarjetas. Cuando probé la dirección `http://127.0.0.1:8081`, aparecieron las diez, desde Bulbasaur hasta Caterpie. Revisé que cada una tuviera su nombre, su imagen y su descripción en español. En la ventana que usé para la prueba, las tarjetas quedaron en dos filas de cinco y el GIF apareció debajo del título.
 
-<img src="evidencias/05-catalogo-retro.png" alt="Encabezado retro del catálogo abierto en el puerto 8081" width="800">
+<img src="evidencias/05-catalogo-retro.png" alt="Encabezado del catálogo retro con el GIF y el puerto 8081" width="800">
 
-*Figura 5. Vista del encabezado y del GIF en el catálogo servido por Docker.*
+<img src="evidencias/06-diez-tarjetas.png" alt="Las diez tarjetas de Pokémon con sus nombres, imágenes y descripciones" width="800">
 
-<img src="evidencias/06-diez-tarjetas.png" alt="Las diez tarjetas Pokémon con nombre, imagen y descripción" width="800">
-
-*Figura 6. Verificación de las diez tarjetas cargadas desde PokéAPI.*
+*Figura 5. Resultado final del catálogo en Docker. En la primera captura se ve el encabezado con el GIF y en la segunda están las diez tarjetas completas.*
 
 ## 10. Bibliografía
 
